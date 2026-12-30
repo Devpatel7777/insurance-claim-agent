@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HealthGuard — Claim Adjudication &amp; Policy Workbench</title>
+  <link rel="icon" href="data:," />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --brand: #1d4ed8;
+      --brand-soft: #eff6ff;
+      --ok: #047857;
+      --ok-bg: #ecfdf5;
+      --ok-bd: #a7f3d0;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --warn-bd: #fde68a;
+      --bad: #b91c1c;
+      --bad-bg: #fef2f2;
+      --bad-bd: #fecaca;
+      --radius: 12px;
+      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.03);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      max-width: 100%;
+      overflow-x: clip;
+      background: var(--bg);
+      color: var(--ink);
+      font: 15px/1.55 "IBM Plex Sans", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    code, .mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+    button, input, select { font-family: inherit; }
+    :focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 20;
+    }
+    .topbar__in {
+      max-width: 1160px; margin: 0 auto; padding: .75rem 1rem;
+      display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: .65rem; min-width: 0; }
+    .brand__logo {
+      width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+      background: var(--ink); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .brand__title { margin: 0; font-size: 1rem; font-weight: 700; letter-spacing: -.015em; line-height: 1.2; }
+    .brand__sub { margin: 0; font-size: .78rem; color: var(--subtle); }
+    .top-actions { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: .4rem; min-height: 36px;
+      padding: .35rem .75rem; border-radius: 999px; background: var(--surface-2);
+      border: 1px solid var(--border); font-size: .76rem; font-weight: 600; color: var(--muted);
+    }
+    .status-pill i { width: 8px; height: 8px; border-radius: 999px; background: var(--ok); display: inline-block; }
+    .doc-link {
+      display: inline-flex; align-items: center; gap: .35rem; min-height: 36px;
+      padding: .35rem .8rem; border-radius: 8px; text-decoration: none;
+      background: var(--surface); border: 1px solid var(--border-strong); color: var(--ink);
+      font-size: .78rem; font-weight: 600; white-space: nowrap; transition: background .15s, border-color .15s;
+    }
+    .doc-link:hover { background: var(--surface-2); border-color: var(--ink); }
+
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 1.25rem 1rem 3.5rem; }
+
+    /* KPI Strip */
+    .kpis {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: .75rem; margin-bottom: 1.15rem;
+    }
+    .kpi {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: .85rem 1rem; box-shadow: var(--shadow); min-width: 0;
+    }
+    .kpi span { display: block; font-size: .72rem; font-weight: 600; color: var(--subtle); text-transform: uppercase; letter-spacing: .04em; }
+    .kpi strong { display: block; margin-top: .22rem; font-size: 1.2rem; font-weight: 700; color: var(--ink); letter-spacing: -.015em; }
+    .kpi.hi strong { color: var(--brand); }
+    .kpi small { display: block; margin-top: .16rem; font-size: .76rem; color: var(--subtle); }
+
+    /* Workspace Tabs */
+    .nav-tabs {
+      display: inline-flex; flex-wrap: wrap; gap: .35rem; padding: .3rem;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      margin-bottom: 1.1rem; max-width: 100%;
+    }
+    .tab-btn {
+      display: inline-flex; align-items: center; gap: .45rem;
+      min-height: 38px; padding: .42rem .9rem; border-radius: 7px; border: 0; cursor: pointer;
+      background: transparent; color: var(--muted); font-size: .84rem; font-weight: 600;
+      transition: background .16s, color .16s, box-shadow .16s;
+    }
+    .tab-btn:hover { color: var(--ink); }
+    .tab-btn.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(15, 23, 42, .08); }
+    .panel-view[hidden] { display: none; }
+
+    /* Main Split & Cards */
+    .grid {
+      display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem;
+    }
+    @media (min-width: 880px) {
+      .grid { grid-template-columns: minmax(0, 1.02fr) minmax(0, .98fr); align-items: start; }
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.2rem; box-shadow: var(--shadow); min-width: 0;
+    }
+    .card__head { margin-bottom: .95rem; }
+    .card__head h2 { margin: 0; font-size: 1.02rem; font-weight: 700; color: var(--ink); }
+    .card__sub { margin: .2rem 0 0; font-size: .83rem; color: var(--subtle); }
+
+    /* Scenario Selector */
+    .scenarios { display: grid; grid-template-columns: 1fr; gap: .5rem; margin-bottom: .9rem; }
+    @media (min-width: 560px) { .scenarios { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .sc-btn {
+      text-align: left; padding: .65rem .75rem; border-radius: 9px; cursor: pointer;
+      background: var(--bg); border: 1px solid var(--border); color: var(--ink);
+      transition: border-color .15s, background .15s, box-shadow .15s;
+    }
+    .sc-btn strong { display: block; font-size: .8rem; font-weight: 700; }
+    .sc-btn span { display: block; margin-top: .18rem; font-size: .72rem; color: var(--subtle); line-height: 1.35; }
+    .sc-btn:hover { border-color: var(--border-strong); background: var(--surface); }
+    .sc-btn.on {
+      border-color: var(--brand); background: var(--brand-soft);
+      box-shadow: 0 0 0 1px var(--brand);
+    }
+    .sc-btn.on strong { color: var(--brand); }
+
+    /* Upload Strip */
+    .upload-box {
+      display: flex; align-items: center; justify-content: space-between; gap: .6rem; flex-wrap: wrap;
+      padding: .68rem .8rem; border-radius: 9px; margin-bottom: .95rem;
+      background: var(--bg); border: 1px dashed var(--border-strong);
+    }
+    .upload-box input[type="file"] { width: 100%; min-width: 0; max-width: 100%; font-size: .8rem; color: var(--muted); }
+    .upload-actions { display: flex; gap: .45rem; flex-wrap: wrap; }
+
+    /* Clean Form Fields */
+    .inputs { display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; }
+    @media (min-width: 500px) { .inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .field { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
+    .field span.lbl { font-size: .78rem; font-weight: 600; color: var(--muted); }
+    input[type="text"], input[type="number"], select {
+      width: 100%; min-height: 38px; padding: .45rem .65rem; border-radius: 8px;
+      background: var(--surface); color: var(--ink); border: 1px solid var(--border-strong); font-size: .84rem;
+      transition: border-color .15s;
+    }
+    input[type="text"]:hover, input[type="number"]:hover, select:hover { border-color: #94a3b8; }
+    .doc-checks {
+      display: flex; flex-wrap: wrap; gap: .65rem; padding: .55rem .75rem;
+      border-radius: 8px; background: var(--bg); border: 1px solid var(--border);
+    }
+    .doc-checks label { display: inline-flex; align-items: center; gap: .38rem; font-size: .8rem; font-weight: 500; color: var(--ink); cursor: pointer; }
+    .doc-checks input { accent-color: var(--brand); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+      min-height: 40px; padding: .5rem 1rem; border-radius: 8px; cursor: pointer; border: 1px solid transparent;
+      font-size: .83rem; font-weight: 600; transition: background .15s, border-color .15s, transform .1s;
+    }
+    .btn-primary { background: var(--ink); color: #ffffff; }
+    .btn-primary:hover { background: #1e293b; }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
+    .btn-secondary:hover { background: var(--surface-2); }
+    .btn-ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-bd); }
+    .btn-ok:hover { background: #d1fae5; }
+    .btn-warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn-bd); }
+    .btn-warn:hover { background: #fef3c7; }
+    .btn-bad { background: var(--bad-bg); color: var(--bad); border-color: var(--bad-bd); }
+    .btn-bad:hover { background: #fee2e2; }
+    .btn-sm { min-height: 36px; padding: .35rem .8rem; font-size: .78rem; }
+    .btn:disabled { opacity: .55; cursor: wait; }
+
+    /* Verdict Banner */
+    .verdict {
+      display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap;
+      padding: .9rem 1rem; border-radius: 10px; border: 1px solid var(--border); margin-bottom: .9rem;
+    }
+    .verdict > div:first-child { flex: 1 1 200px; min-width: 0; }
+    .verdict.APPROVE_RECOMMENDED { background: var(--ok-bg); border-color: var(--ok-bd); }
+    .verdict.HOLD_FOR_DOCS { background: var(--warn-bg); border-color: var(--warn-bd); }
+    .verdict.REJECT_RECOMMENDED { background: var(--bad-bg); border-color: var(--bad-bd); }
+    .verdict__tag { font: 700 .95rem/1.15 "IBM Plex Mono", ui-monospace, monospace; }
+    .verdict.APPROVE_RECOMMENDED .verdict__tag { color: var(--ok); }
+    .verdict.HOLD_FOR_DOCS .verdict__tag { color: var(--warn); }
+    .verdict.REJECT_RECOMMENDED .verdict__tag { color: var(--bad); }
+    .verdict__sub { margin: .25rem 0 0; font-size: .78rem; color: var(--muted); }
+    .verdict__amt { text-align: right; }
+    .verdict__amt b { display: block; font: 700 1.38rem/1 "IBM Plex Mono", ui-monospace, monospace; color: var(--ink); }
+    .verdict__amt small { font-size: .72rem; color: var(--muted); font-family: "IBM Plex Mono", ui-monospace, monospace; }
+
+    .memo-box {
+      padding: .85rem .95rem; border-radius: 9px; background: var(--bg);
+      border: 1px solid var(--border); font-size: .86rem; color: var(--ink); margin-bottom: .9rem; line-height: 1.6;
+    }
+    .sec-lbl { display: block; font-size: .76rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--subtle); margin-bottom: .4rem; }
+    .list-clean { display: grid; gap: .4rem; margin: 0 0 .9rem; padding: 0; list-style: none; }
+    .list-clean li {
+      padding: .52rem .75rem; border-radius: 8px; font-size: .82rem;
+      background: var(--bg); border: 1px solid var(--border); color: var(--ink);
+    }
+
+    /* Human Approval Gate */
+    .hitl-box {
+      padding: .9rem 1rem; border-radius: 10px;
+      background: var(--brand-soft); border: 1px solid #bfdbfe;
+      margin: .9rem 0;
+    }
+    .hitl-box strong { display: block; font-size: .84rem; color: var(--ink); }
+    .hitl-actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .65rem; }
+
+    details { border-top: 1px solid var(--border); padding-top: .65rem; margin-top: .65rem; }
+    summary { cursor: pointer; font-size: .8rem; font-weight: 600; color: var(--brand); }
+
+    /* Q&A & Audit Views */
+    .q-chips { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: .8rem; }
+    .q-chip {
+      min-height: 34px; padding: .32rem .75rem; border-radius: 999px; font-size: .77rem; font-weight: 500;
+      cursor: pointer; background: var(--bg); border: 1px solid var(--border-strong); color: var(--ink);
+      transition: border-color .15s, background .15s;
+    }
+    .q-chip:hover { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
+
+    .bars { display: grid; gap: .7rem; margin-bottom: 1.25rem; }
+    .bar-row__top { display: flex; justify-content: space-between; font-size: .81rem; margin-bottom: .25rem; gap: .5rem; flex-wrap: wrap; }
+    .bar-row__top b { color: var(--brand); font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .77rem; }
+    .track { height: 8px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--border); overflow: hidden; }
+    .track i { display: block; height: 100%; background: var(--ok); border-radius: 99px; }
+
+    .tbl-wrap { max-width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 9px; }
+    table { width: 100%; border-collapse: collapse; font-size: .82rem; min-width: 540px; }
+    th, td { padding: .6rem .75rem; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-2); font: 600 .72rem/1.2 "IBM Plex Mono", ui-monospace, monospace; text-transform: uppercase; color: var(--subtle); }
+    tr:last-child td { border-bottom: 0; }
+    .badge {
+      display: inline-block; padding: .22rem .55rem; border-radius: 999px;
+      font: 600 .7rem/1 "IBM Plex Mono", ui-monospace, monospace; background: var(--surface-2); color: var(--muted);
+    }
+    .badge.HUMAN_APPROVED { background: var(--ok-bg); color: var(--ok); }
+    .badge.HUMAN_HELD_FOR_DOCS { background: var(--warn-bg); color: var(--warn); }
+    .badge.HUMAN_REJECTED { background: var(--bad-bg); color: var(--bad); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__in">
+      <div class="brand">
+        <span class="brand__logo" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </span>
+        <div>
+          <h1 class="brand__title">HealthGuard Claim &amp; Policy Workbench</h1>
+          <p class="brand__sub">Hybrid BM25 + ChromaDB RAG · Deterministic TPA Payout Audit · LangGraph Human Approval</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="status-pill"><i></i><span id="healthBadge">Checking service...</span></span>
+        <a class="doc-link" href="/docs">API Swagger ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="kpis" id="kpis" aria-label="Measured benchmark summary"></section>
+
+    <nav class="nav-tabs" role="tablist" aria-label="Workbench Views">
+      <button type="button" class="tab-btn on" role="tab" aria-selected="true" data-tab="claims">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Claim Adjudication
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="policy">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        Policy Q&amp;A (Hybrid RAG)
+      </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="audit">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+        Audit Ledger &amp; Metrics
+      </button>
+    </nav>
+
+    <!-- VIEW 1: CLAIM ADJUDICATION WORKBENCH -->
+    <section class="panel-view" id="view-claims">
+      <div class="grid">
+        <div class="card">
+          <div class="card__head">
+            <h2>1. Hospital Claim Intake &amp; PDF Upload</h2>
+            <p class="card__sub">Pick a realistic synthetic dossier, upload a bill PDF, or edit charge lines directly.</p>
+          </div>
+
+          <div class="scenarios" id="presets"></div>
+
+          <div class="upload-box">
+            <input id="pdfFile" type="file" accept=".pdf,.txt" aria-label="Upload hospital bill PDF or text file" />
+            <div class="upload-actions">
+              <a class="doc-link" id="sampleDownload" href="/samples/CLM-2026-101_MetroCare_Bill.pdf" style="min-height:34px;font-size:.75rem;">Sample PDF ↓</a>
+              <button type="button" class="btn btn-primary btn-sm" id="uploadBtn">Parse &amp; Audit PDF</button>
+            </div>
+          </div>
+
+          <div class="inputs">
+            <label class="field">
+              <span class="lbl">Claim ID</span>
+              <input id="claim_id" type="text" value="CLM-2026-101" />
+            </label>
+            <label class="field">
+              <span class="lbl">Policy Plan</span>
+              <select id="policy_plan">
+                <option value="Gold">HealthGuard Gold (Private Room, 0% Co-Pay, 12m Spec Wait)</option>
+                <option value="Silver">HealthGuard Silver (₹5k/day Cap, 20% Co-Pay >=60, 24m Wait)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="lbl">Patient Age (Years)</span>
+              <input id="patient_age" type="number" min="0" max="110" value="34" />
+            </label>
+            <label class="field">
+              <span class="lbl">Policy Tenure (Months)</span>
+              <input id="policy_tenure_months" type="number" min="0" max="600" value="28" />
+            </label>
+            <label class="field">
+              <span class="lbl">Admission Type</span>
+              <select id="admission_type">
+                <option value="emergency_surgery">Emergency Surgery</option>
+                <option value="illness">Medical Illness</option>
+                <option value="accident">Accidental Injury (Day 1 Covered)</option>
+                <option value="planned_specific_illness">Planned Specific Illness (Cataract/Hernia/Knee)</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="lbl">Days Admitted &amp; Room Rent / Day (₹)</span>
+              <div style="display:flex; gap:.45rem;">
+                <input id="days_admitted" type="number" min="1" value="3" title="Days Admitted" />
+                <input id="room_rent_per_day" type="number" min="0" step="500" value="6500" title="Room Rent per Day" />
+              </div>
+            </label>
+            <label class="field" style="grid-column: 1 / -1;">
+              <span class="lbl">Diagnosis</span>
+              <input id="diagnosis" type="text" value="Acute Appendicitis requiring emergency laparoscopic appendectomy" />
+            </label>
+            <label class="field">
+              <span class="lbl">Doctor &amp; OT Charges (₹)</span>
+              <input id="doctor_and_procedures_inr" type="number" min="0" step="500" value="48000" />
+            </label>
+            <label class="field">
+              <span class="lbl">Diagnostics (₹) &amp; Pharmacy (₹)</span>
+              <div style="display:flex; gap:.45rem;">
+                <input id="diagnostics_inr" type="number" min="0" step="500" value="8000" title="Diagnostics" />
+                <input id="pharmacy_inr" type="number" min="0" step="500" value="16500" title="Pharmacy" />
+              </div>
+            </label>
+            <label class="field" style="grid-column: 1 / -1;">
+              <span class="lbl">Non-Medical Consumables Billed (₹ Toiletries / Registration / Gloves)</span>
+              <input id="non_medical_inr" type="number" min="0" step="100" value="2500" />
+            </label>
+            <div class="field" style="grid-column: 1 / -1;">
+              <span class="lbl">Mandatory Supporting Documents (Clause 5.1)</span>
+              <div class="doc-checks" id="docChecks">
+                <label><input type="checkbox" value="Discharge Summary" checked /> Discharge Summary</label>
+                <label><input type="checkbox" value="Itemized Bill" checked /> Itemized Bill</label>
+                <label><input type="checkbox" value="Payment Receipt" checked /> Payment Receipt</label>
+                <label><input type="checkbox" value="Diagnostic Report" checked /> Diagnostic Report</label>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:.95rem;">
+            <button type="button" class="btn btn-primary" id="runAgentBtn" style="width:100%;">Run LangGraph Claim Agent →</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card__head">
+            <h2>2. Adjudication Draft &amp; Human Sign-Off</h2>
+            <p class="card__sub">Deterministic policy math paired with grounded clause citations and officer review.</p>
+          </div>
+
+          <div class="verdict APPROVE_RECOMMENDED" id="verdictBox">
+            <div>
+              <div class="verdict__tag" id="verdictTag">APPROVE_RECOMMENDED</div>
+              <p class="verdict__sub" id="verdictWorkflow">Claim CLM-2026-101 · AWAITING_HUMAN_APPROVAL</p>
+            </div>
+            <div class="verdict__amt">
+              <b id="netPayable">₹92,000</b>
+              <small id="grossLine">Gross ₹94,500 · offline</small>
+            </div>
+          </div>
+
+          <div class="memo-box" id="rationaleBox">Loading initial claim evaluation...</div>
+
+          <span class="sec-lbl">Deductions &amp; Missing Document Checks</span>
+          <ul class="list-clean" id="deductionsList"></ul>
+
+          <div class="hitl-box">
+            <strong>Human Claims Officer Approval (Required Before Settlement)</strong>
+            <div class="inputs" style="margin-top:.45rem;">
+              <input id="reviewer_name" type="text" placeholder="Officer Name" value="Senior Claims Officer" />
+              <input id="reviewer_notes" type="text" placeholder="Audit note (optional)" />
+            </div>
+            <div class="hitl-actions">
+              <button type="button" class="btn btn-ok btn-sm" data-hitl="APPROVE">Approve Payout</button>
+              <button type="button" class="btn btn-warn btn-sm" data-hitl="HOLD_FOR_DOCS">Hold for Docs</button>
+              <button type="button" class="btn btn-bad btn-sm" data-hitl="REJECT">Reject Claim</button>
+            </div>
+            <p id="hitlStatus" style="margin:.45rem 0 0; font-size:.78rem; color:var(--muted);"></p>
+          </div>
+
+          <details open>
+            <summary>LangGraph Execution Trace</summary>
+            <ul class="list-clean" id="traceList" style="margin-top:.55rem;"></ul>
+          </details>
+
+          <details>
+            <summary>Retrieved Governing Policy Clauses</summary>
+            <ul class="list-clean" id="clausesList" style="margin-top:.55rem;"></ul>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: POLICY Q&A -->
+    <section class="panel-view" id="view-policy" hidden>
+      <div class="card">
+        <div class="card__head">
+          <h2>Ask HealthGuard Policy Wording (Hybrid BM25 + ChromaDB RRF)</h2>
+          <p class="card__sub">Verify exact policy answers with page citations, or test adversarial out-of-scope refusal.</p>
+        </div>
+
+        <div class="q-chips" id="qaChips">
+          <button type="button" class="q-chip" data-q="What is the daily room rent limit under HealthGuard Silver and what happens if I take a higher room?">Silver Room Rent Cap?</button>
+          <button type="button" class="q-chip" data-q="What is the waiting period for Cataract surgery under Silver versus Gold policy?">Cataract Wait: Silver vs Gold</button>
+          <button type="button" class="q-chip" data-q="Are hospital Admission Fees, Toiletries Kits, and Disposable Gloves payable?">IRDAI Non-Medical Exclusions?</button>
+          <button type="button" class="q-chip" data-q="Does HealthGuard Gold cover two-wheeler motor damage or bumper repair?">Trap: Motor Bumper Repair</button>
+        </div>
+
+        <div style="display:flex; gap:.5rem; margin-bottom:.8rem; flex-wrap:wrap;">
+          <input id="qaInput" type="text" style="flex:1 1 200px; min-width:0;" value="What is the daily room rent limit under HealthGuard Silver and what happens if I take a higher room?" />
+          <select id="qaMode" style="width:145px;">
+            <option value="hybrid">Hybrid (RRF)</option>
+            <option value="vector">Vector Only</option>
+            <option value="bm25">BM25 Only</option>
+          </select>
+          <button type="button" class="btn btn-primary btn-sm" id="askPolicyBtn">Ask Policy</button>
+        </div>
+
+        <div class="memo-box" id="qaAnswerBox">Click "Ask Policy" to test live grounded retrieval.</div>
+        <div id="qaMeta" class="mono" style="font-size:.76rem; color:var(--subtle);"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: AUDIT LEDGER & BENCHMARK -->
+    <section class="panel-view" id="view-audit" hidden>
+      <div class="grid">
+        <div class="card">
+          <div class="card__head">
+            <h2>Retrieval Benchmark (Vector vs BM25 vs Hybrid)</h2>
+            <p class="card__sub">Measured across 9 in-scope policy queries and 3 adversarial refusal traps.</p>
+          </div>
+          <div class="bars" id="benchBars"></div>
+        </div>
+
+        <div class="card">
+          <div class="card__head">
+            <h2>SQLite Human-in-the-Loop Audit Ledger</h2>
+            <p class="card__sub">Every claim draft and final adjuster decision persisted cleanly in SQLite.</p>
+          </div>
+          <div class="tbl-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Claim ID</th>
+                  <th>AI Draft</th>
+                  <th>Net ₹</th>
+                  <th>Workflow Status</th>
+                  <th>Reviewer</th>
+                </tr>
+              </thead>
+              <tbody id="auditRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let SAMPLE_LIST = [];
+    let CURRENT_CLAIM_ID = 'CLM-2026-101';
+
+    function switchTab(tabKey) {
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const on = b.dataset.tab === tabKey;
+        b.classList.toggle('on', on);
+        b.setAttribute('aria-selected', String(on));
+      });
+      document.querySelectorAll('.panel-view').forEach(v => {
+        v.hidden = (v.id !== 'view-' + tabKey);
+      });
+    }
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    function fmtINR(n) {
+      return '₹' + Math.round(Number(n || 0)).toLocaleString('en-IN');
+    }
+
+    async function loadHealthAndMetrics() {
+      const [h, m] = await Promise.all([
+        fetch('/health').then(r => r.json()),
+        fetch('/metrics').then(r => r.json())
+      ]);
+      document.getElementById('healthBadge').textContent =
+        h.groq_configured ? `Groq Live (${h.llm_model})` : 'Offline Deterministic Mode';
+
+      const hyb = m.rag_benchmark.hybrid;
+      const clm = m.claim_audit_benchmark;
+      document.getElementById('kpis').replaceChildren(...[
+        ['Indexed Policy Corpus', `${m.policy_pdfs_indexed} PDFs · ${m.policy_chunks} Chunks`, m.embedding_model, false],
+        ['Hybrid Hit & Refusal', `${Math.round(hyb.source_hit_rate * 100)}% / ${Math.round(hyb.refusal_accuracy * 100)}%`, `${hyb.in_scope_queries} in-scope + ${hyb.out_of_scope_queries} traps`, true],
+        ['Claim Audit Accuracy', `${Math.round(clm.status_accuracy * 100)}% Draft · ${Math.round(clm.exact_payout_accuracy * 100)}% Payout`, `${clm.total_cases} end-to-end TPA cases`, true],
+        ['Median Search Latency', `${hyb.median_latency_ms} ms`, `BM25 ${m.rag_benchmark.bm25.median_latency_ms}ms · Vector ${m.rag_benchmark.vector.median_latency_ms}ms`, false]
+      ].map(([lbl, val, sub, hi]) => {
+        const d = document.createElement('div'); d.className = 'kpi' + (hi ? ' hi' : '');
+        const s = document.createElement('span'); s.textContent = lbl;
+        const st = document.createElement('strong'); st.textContent = val;
+        const sm = document.createElement('small'); sm.textContent = sub;
+        d.append(s, st, sm);
+        return d;
+      }));
+
+      document.getElementById('benchBars').replaceChildren(...[
+        ['Hybrid (BM25 + Chroma RRF)', `${Math.round(hyb.source_hit_rate * 100)}% Hit · ${Math.round(hyb.refusal_accuracy * 100)}% Refusal · ${hyb.median_latency_ms}ms`, hyb.source_hit_rate * 100],
+        ['Vector Dense (all-MiniLM-L6-v2)', `${Math.round(m.rag_benchmark.vector.source_hit_rate * 100)}% Hit · ${Math.round(m.rag_benchmark.vector.refusal_accuracy * 100)}% Refusal · ${m.rag_benchmark.vector.median_latency_ms}ms`, m.rag_benchmark.vector.source_hit_rate * 100],
+        ['BM25 Lexical Only', `${Math.round(m.rag_benchmark.bm25.source_hit_rate * 100)}% Hit · ${Math.round(m.rag_benchmark.bm25.refusal_accuracy * 100)}% Refusal · ${m.rag_benchmark.bm25.median_latency_ms}ms`, m.rag_benchmark.bm25.source_hit_rate * 100],
+      ].map(([name, valTxt, pct]) => {
+        const row = document.createElement('div');
+        const top = document.createElement('div'); top.className = 'bar-row__top';
+        const l = document.createElement('span'); l.textContent = name;
+        const r = document.createElement('b'); r.textContent = valTxt;
+        top.append(l, r);
+        const tr = document.createElement('div'); tr.className = 'track';
+        const fl = document.createElement('i'); fl.style.width = `${pct}%`;
+        tr.appendChild(fl);
+        row.append(top, tr);
+        return row;
+      }));
+    }
+
+    function applyClaimToForm(c) {
+      document.getElementById('claim_id').value = c.claim_id || '';
+      document.getElementById('policy_plan').value = c.policy_plan || 'Silver';
+      document.getElementById('patient_age').value = c.patient_age;
+      document.getElementById('policy_tenure_months').value = c.policy_tenure_months;
+      document.getElementById('admission_type').value = c.admission_type;
+      document.getElementById('days_admitted').value = c.days_admitted;
+      document.getElementById('room_rent_per_day').value = c.room_rent_per_day;
+      document.getElementById('diagnosis').value = c.diagnosis;
+      document.getElementById('doctor_and_procedures_inr').value = c.doctor_and_procedures_inr;
+      document.getElementById('diagnostics_inr').value = c.diagnostics_inr;
+      document.getElementById('pharmacy_inr').value = c.pharmacy_inr;
+      const nmSum = (c.non_medical_items || []).reduce((acc, x) => acc + Number(x.amount || 0), 0);
+      document.getElementById('non_medical_inr').value = nmSum;
+      const docs = new Set((c.submitted_docs || []).map(x => x.toLowerCase()));
+      document.querySelectorAll('#docChecks input[type="checkbox"]').forEach(cb => {
+        cb.checked = docs.has(cb.value.toLowerCase());
+      });
+      if (c.pdf_file) {
+        document.getElementById('sampleDownload').href = '/samples/' + encodeURIComponent(c.pdf_file);
+      }
+    }
+
+    function renderClaimReport(d) {
+      CURRENT_CLAIM_ID = d.claim_id;
+      document.getElementById('verdictBox').className = 'verdict ' + d.recommended_status;
+      document.getElementById('verdictTag').textContent = d.recommended_status;
+      document.getElementById('verdictWorkflow').textContent = `Claim ${d.claim_id} · ${d.workflow_status}`;
+      document.getElementById('netPayable').textContent = fmtINR(d.net_payable_inr);
+      document.getElementById('grossLine').textContent = `Gross ${fmtINR(d.gross_billed_inr)} · ${d.llm_mode}`;
+      document.getElementById('rationaleBox').textContent = d.rationale;
+      document.getElementById('hitlStatus').textContent = '';
+
+      const dedItems = [];
+      if (d.missing_docs && d.missing_docs.length) {
+        dedItems.push(`MISSING DOCS (${d.missing_docs.length}): ${d.missing_docs.join(', ')} — Hold claim pending submission.`);
+      }
+      (d.deductions || []).forEach(x => {
+        dedItems.push(`${x.category}: -${fmtINR(x.amount_inr)} — ${x.rule}`);
+      });
+      if (!dedItems.length) dedItems.push('Zero deductions — all submitted charges comply with policy terms.');
+      document.getElementById('deductionsList').replaceChildren(...dedItems.map(txt => {
+        const li = document.createElement('li'); li.textContent = txt; return li;
+      }));
+
+      document.getElementById('traceList').replaceChildren(...(d.trace || []).map(t => {
+        const li = document.createElement('li');
+        const b = document.createElement('strong'); b.textContent = t.step + ': ';
+        li.append(b, document.createTextNode(t.outcome));
+        return li;
+      }));
+
+      document.getElementById('clausesList').replaceChildren(...(d.cited_clauses || []).map(cl => {
+        const li = document.createElement('li');
+        li.textContent = `[${cl.source}, p.${cl.page} · sim ${cl.dense_similarity}] ${cl.excerpt.slice(0, 220)}...`;
+        return li;
+      }));
+    }
+
+    async function runClaimFromForm() {
+      const btn = document.getElementById('runAgentBtn');
+      btn.disabled = true;
+      btn.textContent = 'Running LangGraph Agent...';
+      try {
+        const nmAmt = Number(document.getElementById('non_medical_inr').value || 0);
+        const checkedDocs = [...document.querySelectorAll('#docChecks input:checked')].map(x => x.value);
+        const payload = {
+          claim_id: document.getElementById('claim_id').value.trim() || null,
+          policy_plan: document.getElementById('policy_plan').value,
+          patient_age: Number(document.getElementById('patient_age').value),
+          policy_tenure_months: Number(document.getElementById('policy_tenure_months').value),
+          admission_type: document.getElementById('admission_type').value,
+          diagnosis: document.getElementById('diagnosis').value,
+          days_admitted: Number(document.getElementById('days_admitted').value),
+          room_rent_per_day: Number(document.getElementById('room_rent_per_day').value),
+          doctor_and_procedures_inr: Number(document.getElementById('doctor_and_procedures_inr').value),
+          diagnostics_inr: Number(document.getElementById('diagnostics_inr').value),
+          pharmacy_inr: Number(document.getElementById('pharmacy_inr').value),
+          non_medical_items: nmAmt > 0 ? [{ name: 'Non-Medical Consumables / Admin', amount: nmAmt }] : [],
+          submitted_docs: checkedDocs
+        };
+        const res = await fetch('/evaluate-claim', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        renderClaimReport(data);
+        await refreshAuditLog();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Run LangGraph Claim Agent →';
+      }
+    }
+
+    async function runPdfUpload() {
+      const inp = document.getElementById('pdfFile');
+      if (!inp.files.length) {
+        alert('Please choose a hospital bill PDF or TXT file first.');
+        return;
+      }
+      const btn = document.getElementById('uploadBtn');
+      btn.disabled = true; btn.textContent = 'Parsing PDF...';
+      try {
+        const fd = new FormData();
+        fd.append('file', inp.files[0]);
+        const res = await fetch('/evaluate-claim-pdf', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || 'Upload failed');
+        if (data.parsed_claim) {
+          applyClaimToForm(data.parsed_claim);
+          document.querySelectorAll('#presets .sc-btn').forEach(b => {
+            b.classList.toggle('on', b.querySelector('strong')?.textContent === data.parsed_claim.claim_id);
+          });
+        }
+        renderClaimReport(data);
+        await refreshAuditLog();
+      } catch (err) {
+        alert('PDF Parse Error: ' + err.message);
+      } finally {
+        btn.disabled = false; btn.textContent = 'Parse & Audit PDF';
+      }
+    }
+
+    async function submitHumanDecision(decision) {
+      const reviewer = document.getElementById('reviewer_name').value.trim() || 'Claims Officer';
+      const notes = document.getElementById('reviewer_notes').value.trim();
+      const res = await fetch(`/claims/${encodeURIComponent(CURRENT_CLAIM_ID)}/decision`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ decision, reviewer_name: reviewer, notes })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        document.getElementById('verdictWorkflow').textContent = `Claim ${data.claim_id} · ${data.workflow_status}`;
+        document.getElementById('hitlStatus').textContent = `Recorded ${data.workflow_status} by ${data.reviewer_name}`;
+        await refreshAuditLog();
+      }
+    }
+
+    async function askPolicy() {
+      const btn = document.getElementById('askPolicyBtn');
+      const q = document.getElementById('qaInput').value.trim();
+      if (!q) return;
+      btn.disabled = true; btn.textContent = 'Searching...';
+      try {
+        const mode = document.getElementById('qaMode').value;
+        const res = await fetch('/ask-policy', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question: q, mode, top_k: 4 })
+        });
+        const d = await res.json();
+        document.getElementById('qaAnswerBox').textContent = d.answer;
+        document.getElementById('qaMeta').textContent =
+          `Mode: ${d.mode} · Refused: ${d.refused} · Sources: ${d.citations.length} · Retrieval: ${d.retrieval_ms} ms · LLM: ${d.llm_mode}`;
+      } finally {
+        btn.disabled = false; btn.textContent = 'Ask Policy';
+      }
+    }
+
+    async function refreshAuditLog() {
+      const d = await (await fetch('/audit-log')).json();
+      document.getElementById('auditRows').replaceChildren(...(d.entries || []).slice(0, 8).map(row => {
+        const tr = document.createElement('tr');
+        const td1 = document.createElement('td'); td1.textContent = row.claim_id;
+        const td2 = document.createElement('td'); td2.textContent = row.ai_recommended_status;
+        const td3 = document.createElement('td'); td3.textContent = fmtINR(row.net_payable_inr);
+        const td4 = document.createElement('td');
+        const sp = document.createElement('span'); sp.className = 'badge ' + row.workflow_status; sp.textContent = row.workflow_status;
+        td4.appendChild(sp);
+        const td5 = document.createElement('td'); td5.textContent = row.reviewer_name || 'Pending';
+        tr.append(td1, td2, td3, td4, td5);
+        return tr;
+      }));
+    }
+
+    async function init() {
+      await loadHealthAndMetrics();
+      const sData = await (await fetch('/samples')).json();
+      SAMPLE_LIST = sData.samples || [];
+      document.getElementById('presets').replaceChildren(...SAMPLE_LIST.map((s, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sc-btn' + (idx === 0 ? ' on' : '');
+        const st = document.createElement('strong'); st.textContent = s.claim_id;
+        const sp = document.createElement('span'); sp.textContent = s.title;
+        b.append(st, sp);
+        b.addEventListener('click', () => {
+          document.querySelectorAll('#presets .sc-btn').forEach(x => x.classList.remove('on'));
+          b.classList.add('on');
+          applyClaimToForm(s);
+          runClaimFromForm();
+        });
+        return b;
+      }));
+
+      if (SAMPLE_LIST.length) {
+        applyClaimToForm(SAMPLE_LIST[0]);
+        await runClaimFromForm();
+      }
+      await askPolicy();
+      await refreshAuditLog();
+    }
+
+    document.getElementById('runAgentBtn').addEventListener('click', runClaimFromForm);
+    document.getElementById('uploadBtn').addEventListener('click', runPdfUpload);
+    document.querySelectorAll('[data-hitl]').forEach(b => b.addEventListener('click', () => submitHumanDecision(b.dataset.hitl)));
+    document.querySelectorAll('#qaChips .q-chip').forEach(b => b.addEventListener('click', () => {
+      document.getElementById('qaInput').value = b.dataset.q;
+      askPolicy();
+    }));
+    document.getElementById('askPolicyBtn').addEventListener('click', askPolicy);
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+{
+  "policy_pdfs_indexed": 3,
+  "policy_chunks": 15,
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "rag_benchmark": {
+    "vector": {
+      "in_scope_queries": 9,
+      "out_of_scope_queries": 3,
+      "source_hit_rate": 1.0,
+      "evidence_term_recall": 1.0,
+      "refusal_accuracy": 1.0,
+      "median_latency_ms": 24.11
+    },
+    "bm25": {
+      "in_scope_queries": 9,
+      "out_of_scope_queries": 3,
+      "source_hit_rate": 1.0,
+      "evidence_term_recall": 1.0,
+      "refusal_accuracy": 1.0,
+      "median_latency_ms": 20.29
+    },
+    "hybrid": {
+      "in_scope_queries": 9,
+      "out_of_scope_queries": 3,
+      "source_hit_rate": 1.0,
+      "evidence_term_recall": 1.0,
+      "refusal_accuracy": 1.0,
+      "median_latency_ms": 17.57
+    }
+  },
+  "claim_audit_benchmark": {
+    "total_cases": 6,
+    "status_accuracy": 1.0,
+    "exact_payout_accuracy": 1.0,
+    "median_agent_ms": 30.52,
+    "cases": [
+      {
+        "id": "CLM-EVAL-01",
+        "claim_id": "CLM-2026-101",
+        "expected_status": "APPROVE_RECOMMENDED",
+        "actual_status": "APPROVE_RECOMMENDED",
+        "expected_net_payout": 92000.0,
+        "actual_net_payout": 92000.0,
+        "passed": true
+      },
+      {
+        "id": "CLM-EVAL-02",
+        "claim_id": "CLM-2026-102",
+        "expected_status": "HOLD_FOR_DOCS",
+        "actual_status": "HOLD_FOR_DOCS",
+        "expected_net_payout": 41600.0,
+        "actual_net_payout": 41600.0,
+        "passed": true
+      },
+      {
+        "id": "CLM-EVAL-03",
+        "claim_id": "CLM-2026-103",
+        "expected_status": "REJECT_RECOMMENDED",
+        "actual_status": "REJECT_RECOMMENDED",
+        "expected_net_payout": 0.0,
+        "actual_net_payout": 0.0,
+        "passed": true
+      },
+      {
+        "id": "CLM-EVAL-04",
+        "claim_id": "CLM-EVAL-ACC",
+        "expected_status": "APPROVE_RECOMMENDED",
+        "actual_status": "APPROVE_RECOMMENDED",
+        "expected_net_payout": 55000.0,
+        "actual_net_payout": 55000.0,
+        "passed": true
+      },
+      {
+        "id": "CLM-EVAL-05",
+        "claim_id": "CLM-EVAL-WAIT30",
+        "expected_status": "REJECT_RECOMMENDED",
+        "actual_status": "REJECT_RECOMMENDED",
+        "expected_net_payout": 0.0,
+        "actual_net_payout": 0.0,
+        "passed": true
+      },
+      {
+        "id": "CLM-EVAL-06",
+        "claim_id": "CLM-EVAL-GOLD-CAT",
+        "expected_status": "APPROVE_RECOMMENDED",
+        "actual_status": "APPROVE_RECOMMENDED",
+        "expected_net_payout": 41000.0,
+        "actual_net_payout": 41000.0,
+        "passed": true
+      }
+    ]
+  }
+}

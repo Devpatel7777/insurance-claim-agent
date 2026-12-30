@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+artifacts/claims_audit.db
+.env
+.git/
+screenshots/

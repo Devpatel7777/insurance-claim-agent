@@ -1,0 +1,84 @@
+[
+  {
+    "claim_id": "CLM-2026-101",
+    "title": "Emergency Appendicitis (Gold Plan \u00b7 Clean Payable)",
+    "policy_plan": "Gold",
+    "patient_age": 34,
+    "policy_tenure_months": 28,
+    "admission_type": "emergency_surgery",
+    "diagnosis": "Acute Appendicitis requiring emergency laparoscopic appendectomy",
+    "days_admitted": 3,
+    "room_rent_per_day": 6500.0,
+    "doctor_and_procedures_inr": 48000.0,
+    "diagnostics_inr": 8000.0,
+    "pharmacy_inr": 16500.0,
+    "non_medical_items": [
+      {
+        "name": "Admission & Registration Fee",
+        "amount": 1000.0
+      },
+      {
+        "name": "Toiletries & Attendant Food",
+        "amount": 1500.0
+      }
+    ],
+    "submitted_docs": [
+      "Discharge Summary",
+      "Itemized Bill",
+      "Payment Receipt",
+      "Diagnostic Report"
+    ],
+    "hospital_name": "Metro Care Hospital, Ahmedabad",
+    "pdf_file": "CLM-2026-101_MetroCare_Bill.pdf"
+  },
+  {
+    "claim_id": "CLM-2026-102",
+    "title": "Dengue Admission (Silver \u00b7 Senior Co-Pay + Room Cap + Missing Receipt)",
+    "policy_plan": "Silver",
+    "patient_age": 64,
+    "policy_tenure_months": 42,
+    "admission_type": "illness",
+    "diagnosis": "Dengue Fever with Thrombocytopenia requiring 4-day inpatient care",
+    "days_admitted": 4,
+    "room_rent_per_day": 8000.0,
+    "doctor_and_procedures_inr": 24000.0,
+    "diagnostics_inr": 8000.0,
+    "pharmacy_inr": 12000.0,
+    "non_medical_items": [
+      {
+        "name": "Gloves, Mask & Thermometer",
+        "amount": 2000.0
+      }
+    ],
+    "submitted_docs": [
+      "Discharge Summary",
+      "Itemized Bill",
+      "Diagnostic Report"
+    ],
+    "hospital_name": "Apex Multispeciality Hospital, Ahmedabad",
+    "pdf_file": "CLM-2026-102_Apex_Bill.pdf"
+  },
+  {
+    "claim_id": "CLM-2026-103",
+    "title": "Cataract Surgery at 11 Months (Silver \u00b7 24m Wait Violation)",
+    "policy_plan": "Silver",
+    "patient_age": 58,
+    "policy_tenure_months": 11,
+    "admission_type": "planned_specific_illness",
+    "diagnosis": "Planned Phacoemulsification Cataract Surgery (Right Eye)",
+    "days_admitted": 1,
+    "room_rent_per_day": 3500.0,
+    "doctor_and_procedures_inr": 28500.0,
+    "diagnostics_inr": 3500.0,
+    "pharmacy_inr": 6500.0,
+    "non_medical_items": [],
+    "submitted_docs": [
+      "Discharge Summary",
+      "Itemized Bill",
+      "Payment Receipt",
+      "Diagnostic Report"
+    ],
+    "hospital_name": "Netra Vision Eye Institute, Ahmedabad",
+    "pdf_file": "CLM-2026-103_NetraVision_Bill.pdf"
+  }
+]

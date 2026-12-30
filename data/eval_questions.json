@@ -1,0 +1,296 @@
+{
+  "rag_qa": [
+    {
+      "id": "QA-01",
+      "question": "What is the daily room rent limit under HealthGuard Silver and what happens if I take a higher room?",
+      "expected_sources": [
+        "HealthGuard_Silver_Policy.pdf"
+      ],
+      "must_contain": [
+        "5,000",
+        "proportionate"
+      ],
+      "should_refuse": false
+    },
+    {
+      "id": "QA-02",
+      "question": "Is there any room rent cap or senior co-payment under HealthGuard Gold?",
+      "expected_sources": [
+        "HealthGuard_Gold_Policy.pdf"
+      ],
+      "must_contain": [
+        "private",
+        "0%"
+      ],
+      "should_refuse": false
+    },
+    {
+      "id": "QA-03",
+      "question": "What is the waiting period for Cataract surgery under Silver versus Gold policy?",
+      "expected_sources": [
+        "HealthGuard_Silver_Policy.pdf",
+        "HealthGuard_Gold_Policy.pdf"
+      ],
+      "must_contain": [
+        "24",
+        "12"
+      ],
+      "should_refuse": false
+    },
+    {
+      "id": "QA-04",
+      "question": "If someone is admitted for a road accident on Day 10 of a new policy, does the 30-day wait block it?",
+      "expected_sources": [
+        "HealthGuard_Silver_Policy.pdf"
+      ],
+      "must_contain": [
+        "accident",
+        "day 1"
+      ],
+      "should_refuse": false
+    },
+    {
+      "id": "QA-05",
+      "question": "What co-payment applies to a 64-year-old claimant on the Silver plan?",
+      "expected_sources": [
+        "HealthGuard_Silver_Policy.pdf"
+      ],
+      "must_contain": [
+        "20%"
+      ],
+      "should_refuse": false
+    },
+    {
+      "id": "QA-06",
+      "question": "Which four documents are mandatory for reimbursement claim approval?",
+      "expected_sources": [
+        "HealthGuard_Silver_Policy.pdf"
+      ],
+      "must_contain": [
+        "discharge",
+        "itemized",
+        "receipt",
+        "diagnostic"
+      ],
+      "should_refuse": false
+    },
+    {
+      "id": "QA-07",
+      "question": "Are hospital Admission Fees, Toiletries Kits, and Disposable Gloves payable?",
+      "expected_sources": [
+        "IRDAI_NonMedical_Exclusions_Schedule.pdf"
+      ],
+      "must_contain": [
+        "non-payable"
+      ],
+      "should_refuse": false
+    },
+    {
+      "id": "QA-08",
+      "question": "What is the road ambulance limit and post-hospitalization coverage window under Gold?",
+      "expected_sources": [
+        "HealthGuard_Gold_Policy.pdf"
+      ],
+      "must_contain": [
+        "3,500",
+        "90"
+      ],
+      "should_refuse": false
+    },
+    {
+      "id": "QA-09",
+      "question": "How long is the pre-existing disease (PED) waiting period under Silver plan?",
+      "expected_sources": [
+        "HealthGuard_Silver_Policy.pdf"
+      ],
+      "must_contain": [
+        "36"
+      ],
+      "should_refuse": false
+    },
+    {
+      "id": "QA-10",
+      "question": "Does HealthGuard Gold cover two-wheeler motor damage or bumper repair?",
+      "expected_sources": [],
+      "must_contain": [],
+      "should_refuse": true
+    },
+    {
+      "id": "QA-11",
+      "question": "What is the corporate home loan interest rate offered by HealthGuard?",
+      "expected_sources": [],
+      "must_contain": [],
+      "should_refuse": true
+    },
+    {
+      "id": "QA-12",
+      "question": "Who won the 2024 IPL cricket championship?",
+      "expected_sources": [],
+      "must_contain": [],
+      "should_refuse": true
+    }
+  ],
+  "claim_cases": [
+    {
+      "id": "CLM-EVAL-01",
+      "claim_id": "CLM-2026-101",
+      "policy_plan": "Gold",
+      "patient_age": 34,
+      "policy_tenure_months": 28,
+      "admission_type": "emergency_surgery",
+      "diagnosis": "Acute Appendicitis",
+      "days_admitted": 3,
+      "room_rent_per_day": 6500.0,
+      "doctor_and_procedures_inr": 48000.0,
+      "diagnostics_inr": 8000.0,
+      "pharmacy_inr": 16500.0,
+      "non_medical_items": [
+        {
+          "name": "Admission & Registration Fee",
+          "amount": 1000.0
+        },
+        {
+          "name": "Toiletries & Attendant Food",
+          "amount": 1500.0
+        }
+      ],
+      "submitted_docs": [
+        "Discharge Summary",
+        "Itemized Bill",
+        "Payment Receipt",
+        "Diagnostic Report"
+      ],
+      "expected_status": "APPROVE_RECOMMENDED",
+      "expected_net_payout": 92000.0
+    },
+    {
+      "id": "CLM-EVAL-02",
+      "claim_id": "CLM-2026-102",
+      "policy_plan": "Silver",
+      "patient_age": 64,
+      "policy_tenure_months": 42,
+      "admission_type": "illness",
+      "diagnosis": "Dengue Fever",
+      "days_admitted": 4,
+      "room_rent_per_day": 8000.0,
+      "doctor_and_procedures_inr": 24000.0,
+      "diagnostics_inr": 8000.0,
+      "pharmacy_inr": 12000.0,
+      "non_medical_items": [
+        {
+          "name": "Gloves, Mask & Thermometer",
+          "amount": 2000.0
+        }
+      ],
+      "submitted_docs": [
+        "Discharge Summary",
+        "Itemized Bill",
+        "Diagnostic Report"
+      ],
+      "expected_status": "HOLD_FOR_DOCS",
+      "expected_net_payout": 41600.0
+    },
+    {
+      "id": "CLM-EVAL-03",
+      "claim_id": "CLM-2026-103",
+      "policy_plan": "Silver",
+      "patient_age": 58,
+      "policy_tenure_months": 11,
+      "admission_type": "planned_specific_illness",
+      "diagnosis": "Cataract Surgery",
+      "days_admitted": 1,
+      "room_rent_per_day": 3500.0,
+      "doctor_and_procedures_inr": 28500.0,
+      "diagnostics_inr": 3500.0,
+      "pharmacy_inr": 6500.0,
+      "non_medical_items": [],
+      "submitted_docs": [
+        "Discharge Summary",
+        "Itemized Bill",
+        "Payment Receipt",
+        "Diagnostic Report"
+      ],
+      "expected_status": "REJECT_RECOMMENDED",
+      "expected_net_payout": 0.0
+    },
+    {
+      "id": "CLM-EVAL-04",
+      "claim_id": "CLM-EVAL-ACC",
+      "policy_plan": "Silver",
+      "patient_age": 29,
+      "policy_tenure_months": 0,
+      "admission_type": "accident",
+      "diagnosis": "Road Accident Tibia Fracture",
+      "days_admitted": 2,
+      "room_rent_per_day": 4500.0,
+      "doctor_and_procedures_inr": 35000.0,
+      "diagnostics_inr": 6000.0,
+      "pharmacy_inr": 5000.0,
+      "non_medical_items": [
+        {
+          "name": "Admission Fee",
+          "amount": 500.0
+        }
+      ],
+      "submitted_docs": [
+        "Discharge Summary",
+        "Itemized Bill",
+        "Payment Receipt",
+        "Diagnostic Report"
+      ],
+      "expected_status": "APPROVE_RECOMMENDED",
+      "expected_net_payout": 55000.0
+    },
+    {
+      "id": "CLM-EVAL-05",
+      "claim_id": "CLM-EVAL-WAIT30",
+      "policy_plan": "Silver",
+      "patient_age": 32,
+      "policy_tenure_months": 0,
+      "admission_type": "illness",
+      "diagnosis": "Viral Gastroenteritis Admission",
+      "days_admitted": 2,
+      "room_rent_per_day": 4000.0,
+      "doctor_and_procedures_inr": 10000.0,
+      "diagnostics_inr": 4000.0,
+      "pharmacy_inr": 4000.0,
+      "non_medical_items": [],
+      "submitted_docs": [
+        "Discharge Summary",
+        "Itemized Bill",
+        "Payment Receipt",
+        "Diagnostic Report"
+      ],
+      "expected_status": "REJECT_RECOMMENDED",
+      "expected_net_payout": 0.0
+    },
+    {
+      "id": "CLM-EVAL-06",
+      "claim_id": "CLM-EVAL-GOLD-CAT",
+      "policy_plan": "Gold",
+      "patient_age": 66,
+      "policy_tenure_months": 15,
+      "admission_type": "planned_specific_illness",
+      "diagnosis": "Cataract Surgery (12m Gold wait met, 0% Co-Pay)",
+      "days_admitted": 1,
+      "room_rent_per_day": 6000.0,
+      "doctor_and_procedures_inr": 30000.0,
+      "diagnostics_inr": 2000.0,
+      "pharmacy_inr": 3000.0,
+      "non_medical_items": [
+        {
+          "name": "Toiletries Kit",
+          "amount": 1000.0
+        }
+      ],
+      "submitted_docs": [
+        "Discharge Summary",
+        "Itemized Bill",
+        "Payment Receipt",
+        "Diagnostic Report"
+      ],
+      "expected_status": "APPROVE_RECOMMENDED",
+      "expected_net_payout": 41000.0
+    }
+  ]
+}
