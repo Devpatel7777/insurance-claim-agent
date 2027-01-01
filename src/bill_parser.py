@@ -28,6 +28,10 @@ SPECIFIC_ILLNESS_KEYWORDS = (
     "calculus", "kidney stone", "gallstone", "sinusitis", "piles", "fissure",
 )
 
+SPECIFIC_PED_KEYWORDS = (
+    "diabetes", "hypertension", "asthma", "pre-existing", "pre existing",
+)
+
 
 class NonMedicalItem(BaseModel):
     name: str = Field(..., min_length=1, max_length=120)
@@ -81,6 +85,10 @@ def extract_uploaded_text(filename: str, content: bytes) -> str:
     return text
 
 
+def _has_marker(pattern: str, text: str) -> bool:
+    return re.search(pattern, text, flags=re.IGNORECASE) is not None
+
+
 def _num_after(pattern: str, text: str, default: float = 0.0) -> float:
     m = re.search(pattern, text, flags=re.IGNORECASE)
     if not m:
@@ -100,6 +108,23 @@ def _str_after(pattern: str, text: str, default: str = "") -> str:
 def parse_claim_document(filename: str, content: bytes) -> ClaimRequest:
     """Parse structured fields and itemized charges from a hospital bill PDF or TXT."""
     text = extract_uploaded_text(filename, content)
+
+    has_claim_structure = any(
+        _has_marker(pat, text)
+        for pat in (
+            r"CLAIM_ID:",
+            r"PATIENT_AGE:",
+            r"ROOM_RENT_PER_DAY_INR:",
+            r"Doctor\s*&\s*Procedure\s*Charges:",
+            r"Diagnostic\s*&\s*Lab\s*Charges:",
+            r"Pharmacy\s*&\s*IV\s*Medicines:",
+        )
+    )
+    if not has_claim_structure:
+        raise ValueError(
+            "Unrecognized claim document format: missing hospital billing fields "
+            "(PATIENT_AGE, ROOM_RENT_PER_DAY_INR, or itemized INR charges)."
+        )
 
     claim_id = _str_after(r"CLAIM_ID:\s*([A-Z0-9-]+)", text, "") or None
     plan_raw = _str_after(r"POLICY_PLAN:\s*(Silver|Gold)", text, "")

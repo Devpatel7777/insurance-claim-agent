@@ -44,6 +44,7 @@ audit_db = ClaimAuditDB(ART_DIR / "claims_audit.db")
 if not (ART_DIR / "eval_report.json").exists():
     run_evaluation()
 
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
 SAMPLES = json.loads((SAMPLE_DIR / "sample_claims.json").read_text(encoding="utf-8"))
 ALLOWED_SAMPLE_PDFS = {s["pdf_file"] for s in SAMPLES}
 
@@ -124,8 +125,10 @@ def evaluate_claim(claim: ClaimRequest):
 
 
 @app.post("/evaluate-claim-pdf")
-async def evaluate_claim_pdf(file: UploadFile = File(...)):
-    content = await file.read()
+def evaluate_claim_pdf(file: UploadFile = File(...)):
+    content = file.file.read(MAX_UPLOAD_BYTES + 1)
+    if len(content) > MAX_UPLOAD_BYTES:
+        raise HTTPException(status_code=413, detail="Uploaded claim file exceeds 10 MB limit.")
     try:
         claim = parse_claim_document(file.filename or "claim.pdf", content)
     except ValueError as exc:
@@ -146,6 +149,14 @@ def record_decision(claim_id: str, body: HumanDecisionRequest):
     )
     if updated is None:
         raise HTTPException(status_code=404, detail=f"Claim '{claim_id}' not found in audit ledger.")
+    trace_step = agent.resume_human_decision(
+        claim_id=claim_id,
+        decision=body.decision,
+        reviewer_name=body.reviewer_name.strip(),
+    )
+    if trace_step is not None:
+        updated["langgraph_resumed"] = True
+        updated["human_gate_step"] = trace_step
     return updated
 
 

@@ -101,9 +101,42 @@ def test_claim_pdf_upload_and_human_hitl_audit(client):
     assert hitl.status_code == 200
     assert hitl.json()["workflow_status"] == "HUMAN_APPROVED"
     assert hitl.json()["reviewer_name"] == "Dev Patel"
+    assert hitl.json().get("langgraph_resumed") is True
 
     ledger = client.get("/audit-log").json()["entries"]
     assert any(x["claim_id"] == report["claim_id"] and x["workflow_status"] == "HUMAN_APPROVED" for x in ledger)
+
+
+def test_unrecognized_pdf_and_sum_insured_cap(client):
+    from fpdf import FPDF
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_font("Helvetica", size=11)
+    pdf.cell(0, 10, "Random Restaurant Receipt Total Rs 500")
+    raw = bytes(pdf.output())
+    bad_pdf = client.post("/evaluate-claim-pdf", files={"file": ("receipt.pdf", raw, "application/pdf")})
+    assert bad_pdf.status_code == 400
+
+    big_claim = client.post(
+        "/evaluate-claim",
+        json={
+            "claim_id": "CLM-BIG-CAP",
+            "policy_plan": "Silver",
+            "patient_age": 42,
+            "policy_tenure_months": 36,
+            "admission_type": "emergency_surgery",
+            "diagnosis": "Cardiac Bypass Surgery",
+            "days_admitted": 10,
+            "room_rent_per_day": 5000,
+            "doctor_and_procedures_inr": 650000,
+            "diagnostics_inr": 50000,
+            "pharmacy_inr": 40000,
+            "non_medical_items": [],
+            "submitted_docs": ["Discharge Summary", "Itemized Bill", "Payment Receipt", "Diagnostic Report"],
+        },
+    )
+    assert big_claim.status_code == 200
+    assert big_claim.json()["net_payable_inr"] == 500000.0
 
 
 def test_missing_claim_decision_returns_404(client):

@@ -1,6 +1,7 @@
 """LangGraph multi-step claim adjudication agent and grounded policy Q&A engine."""
 from __future__ import annotations
 
+import logging
 import os
 import time
 import uuid
@@ -11,8 +12,15 @@ from langchain_core.prompts import ChatPromptTemplate
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, StateGraph
 
-from src.bill_parser import MANDATORY_DOCUMENTS, SPECIFIC_ILLNESS_KEYWORDS, ClaimRequest
+from src.bill_parser import (
+    MANDATORY_DOCUMENTS,
+    SPECIFIC_ILLNESS_KEYWORDS,
+    SPECIFIC_PED_KEYWORDS,
+    ClaimRequest,
+)
 from src.retriever import HybridPolicyRetriever
+
+logger = logging.getLogger(__name__)
 
 OUT_OF_SCOPE_REFUSAL = (
     "I could not find grounded evidence for that question in the loaded HealthGuard policy documents."
@@ -113,7 +121,8 @@ def answer_policy_question(
             ).strip()
             if not answer:
                 answer = OUT_OF_SCOPE_REFUSAL
-        except Exception:
+        except Exception as exc:
+            logger.warning("Groq policy Q&A fallback activated: %s", exc)
             llm_mode = "extractive_fallback"
             answer = _extractive_policy_answer(hits)
     else:
@@ -193,12 +202,19 @@ class InsuranceClaimAgent:
         deductions: list[dict[str, Any]] = []
         waiting_block_reason = ""
 
-        # Waiting period validation (Clause 3.1)
+        # Waiting period validation (Clause 3.1: 30-day initial, 12m/24m specific, 24m/36m PED)
         is_specific = adm_type == "planned_specific_illness" or any(kw in diag_low for kw in SPECIFIC_ILLNESS_KEYWORDS)
+        is_ped = any(kw in diag_low for kw in SPECIFIC_PED_KEYWORDS)
         req_wait = 12 if plan == "Gold" else 24
+        ped_wait = 24 if plan == "Gold" else 36
         if adm_type != "accident" and tenure < 1:
             waiting_block_reason = (
                 f"Initial 30-day waiting period exclusion: non-accident admission at {tenure} months tenure (Clause 3.1)."
+            )
+        elif adm_type != "accident" and is_ped and tenure < ped_wait:
+            waiting_block_reason = (
+                f"{ped_wait}-month Pre-Existing Disease (PED) waiting period for '{c['diagnosis']}' "
+                f"at {tenure} months tenure under HealthGuard {plan} (Clause 3.1)."
             )
         elif adm_type != "accident" and is_specific and tenure < req_wait:
             waiting_block_reason = (
@@ -262,15 +278,25 @@ class InsuranceClaimAgent:
             })
 
         net_payable = round(max(0.0, admissible_before_copay - co_pay), 2)
+        sum_insured = 1_500_000.0 if plan == "Gold" else 500_000.0
+        if net_payable > sum_insured:
+            cap_excess = round(net_payable - sum_insured, 2)
+            deductions.append({
+                "category": f"Base Sum Insured Cap ({plan} INR {sum_insured:,.0f})",
+                "amount_inr": cap_excess,
+                "rule": f"Capped payout at policy annual Sum Insured limit (Clause 1.1).",
+            })
+            net_payable = sum_insured
         total_ded = round(gross - net_payable, 2)
         rec_status = "HOLD_FOR_DOCS" if state["missing_docs"] else "APPROVE_RECOMMENDED"
+        policy_refs = ", ".join(sorted({h["source"] for h in state.get("clauses", [])})) or "Standard Policy Rules"
 
         trace = list(state.get("trace", []))
         trace.append({
             "step": "3. Deterministic Policy Math",
             "outcome": (
                 f"{rec_status}: Gross INR {gross:,.0f} - Deductions INR {total_ded:,.0f} "
-                f"= Recommended Payable INR {net_payable:,.0f}."
+                f"= Recommended Payable INR {net_payable:,.0f} ({policy_refs})."
             ),
         })
         return {
@@ -315,7 +341,8 @@ class InsuranceClaimAgent:
                     "deduction_lines": ded_lines,
                     "clauses_context": clauses_ctx,
                 }).strip()
-            except Exception:
+            except Exception as exc:
+                logger.warning("Groq rationale generation failed, falling back to deterministic memo: %s", exc)
                 rationale = ""
 
         if not rationale:
@@ -346,7 +373,30 @@ class InsuranceClaimAgent:
         return {"rationale": rationale, "llm_mode": llm_mode, "trace": trace}
 
     def _human_signoff_gate(self, state: ClaimAgentState) -> dict[str, Any]:
-        return {"human_decision": state.get("human_decision")}
+        decision = state.get("human_decision") or "APPROVED"
+        trace = list(state.get("trace", []))
+        trace.append({
+            "step": "5. Human Sign-off Gate",
+            "outcome": f"LangGraph thread resumed with reviewer decision: {decision}.",
+        })
+        return {"human_decision": decision, "trace": trace}
+
+    def resume_human_decision(self, claim_id: str, decision: str, reviewer_name: str) -> dict[str, str] | None:
+        config = {"configurable": {"thread_id": claim_id}}
+        snapshot = self.graph.get_state(config)
+        if not snapshot or not snapshot.values:
+            return None
+        status_map = {
+            "APPROVE": "HUMAN_APPROVED",
+            "HOLD_FOR_DOCS": "HUMAN_HELD_FOR_DOCS",
+            "REJECT": "HUMAN_REJECTED",
+        }
+        self.graph.update_state(
+            config,
+            {"human_decision": f"{decision} ({reviewer_name})", "workflow_status": status_map.get(decision, decision)},
+        )
+        out = self.graph.invoke(None, config=config)
+        return out["trace"][-1] if out.get("trace") else None
 
     def _compile_graph(self):
         builder = StateGraph(ClaimAgentState)

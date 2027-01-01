@@ -25,6 +25,19 @@ class ClaimAuditDB:
         with self._connect() as conn:
             conn.execute(
                 """
+                CREATE TABLE IF NOT EXISTS claim_review_history (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    claim_id TEXT NOT NULL,
+                    archived_at TEXT NOT NULL,
+                    prior_decision TEXT,
+                    prior_reviewer TEXT,
+                    prior_notes TEXT,
+                    prior_reviewed_at TEXT
+                )
+                """
+            )
+            conn.execute(
+                """
                 CREATE TABLE IF NOT EXISTS claim_audit_log (
                     claim_id TEXT PRIMARY KEY,
                     created_at TEXT NOT NULL,
@@ -48,6 +61,26 @@ class ClaimAuditDB:
     def record_ai_draft(self, report: dict[str, Any]) -> None:
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
         with self._connect() as conn:
+            existing = conn.execute(
+                "SELECT human_decision, reviewer_name, reviewer_notes, reviewed_at FROM claim_audit_log WHERE claim_id = ?",
+                (report["claim_id"],),
+            ).fetchone()
+            if existing and existing["human_decision"]:
+                conn.execute(
+                    """
+                    INSERT INTO claim_review_history (
+                        claim_id, archived_at, prior_decision, prior_reviewer, prior_notes, prior_reviewed_at
+                    ) VALUES (?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        report["claim_id"],
+                        now,
+                        existing["human_decision"],
+                        existing["reviewer_name"],
+                        existing["reviewer_notes"],
+                        existing["reviewed_at"],
+                    ),
+                )
             conn.execute(
                 """
                 INSERT INTO claim_audit_log (
