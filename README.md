@@ -1,4 +1,4 @@
-# 🏥 HealthGuard — Agentic Insurance Claim & Policy Triage Assistant
+# HealthGuard — Agentic Insurance Claim & Policy Triage Assistant
 
 <div align="center">
 
@@ -13,7 +13,7 @@
 
 ---
 
-## 💡 1. Real-World Problem & Solution
+## Real-World Problem & Solution
 
 Manual medical claim verification requires reading dense 20–40 page policy booklets (`waiting periods`, `room rent sub-limits`, `proportionate deductions`, `senior citizen co-pays`, and `IRDAI non-medical exclusions`) alongside itemized hospital bills — slow and error-prone work.
 
@@ -24,13 +24,13 @@ Manual medical claim verification requires reading dense 20–40 page policy boo
 
 ---
 
-## 🖥️ 2. Live Workbench Preview
+## Live Workbench Preview
 
 ![HealthGuard Claim & Policy Workbench](screenshots/workbench.png)
 
 ---
 
-## 🏛️ 3. System Architecture (`LangGraph` State Machine + Hybrid RAG)
+## System Architecture (`LangGraph` State Machine + Hybrid RAG)
 
 ```mermaid
 flowchart TD
@@ -45,7 +45,7 @@ flowchart TD
 
 ---
 
-## 📊 4. Measured Evaluation Benchmark (`src/evaluate.py`)
+## Measured Evaluation Benchmark (`src/evaluate.py`)
 
 Evaluated across **3 multi-page synthetic Policy PDFs (`15` chunks)**, **12 policy Q&A benchmark queries** (`9` in-scope + `3` adversarial out-of-scope traps borrowing plan names), and **6 end-to-end Claim Adjudication cases**:
 
@@ -70,7 +70,7 @@ Evaluated across **3 multi-page synthetic Policy PDFs (`15` chunks)**, **12 poli
 
 ---
 
-## 📁 5. Repository Structure
+## Repository Structure
 
 ```text
 insurance-claim-agent/
@@ -90,7 +90,7 @@ insurance-claim-agent/
 ├── artifacts/
 │   └── eval_report.json         # Generated benchmark output
 ├── tests/
-│   └── test_agent.py            # 7 pytest unit & FastAPI integration tests
+│   └── test_agent.py            # 8 pytest unit & FastAPI integration tests
 ├── web/
 │   └── index.html               # Interactive Claim & Policy Workbench UI
 ├── Dockerfile                   # HF Spaces / Container ready (port 7860)
@@ -100,7 +100,7 @@ insurance-claim-agent/
 
 ---
 
-## 🚀 6. Run Locally
+## Run Locally
 
 ```bash
 pip install -r requirements.txt
